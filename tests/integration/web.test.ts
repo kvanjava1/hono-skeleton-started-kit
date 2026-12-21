@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { setupTestEnvironment } from "../helpers/setup.ts";
-import { configRateLimiter } from "../../src/configs/index.ts";
 
 setupTestEnvironment();
 
@@ -29,11 +28,5 @@ describe("Security & Common Middlewares", () => {
     const res = await app.fetch(new Request("http://localhost/api/health"));
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
-  });
-
-  test("response includes rate limit headers", async () => {
-    const res = await app.fetch(new Request("http://localhost/api/health"));
-    expect(res.headers.get("x-ratelimit-limit")).toBe(String(configRateLimiter.max));
-    expect(res.headers.get("x-ratelimit-remaining")).toBeDefined();
   });
 });

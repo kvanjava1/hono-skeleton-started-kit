@@ -75,7 +75,7 @@ The application runs in two distinct execution modes:
     │   │   └── admin/            # users (Argon2id hash, is_active, soft delete)
     │   └── *.connection.ts       # Driver connection factories (sqlite, mysql, pg, mongo, redis)
     ├── middlewares/
-    │   ├── common/               # Context, logger, metrics, rateLimiter, errorHandler
+    │   ├── common/               # Context, logger, metrics, errorHandler
     │   ├── web/                  # Web-specific middlewares (static assets)
     │   └── api/                  # API-specific middlewares (Content-Type validation)
     ├── utils/                    # Utilities: mail facade, logger, response, async, metrics, cache

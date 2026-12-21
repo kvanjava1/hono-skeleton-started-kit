@@ -40,9 +40,8 @@ Requests lacking a valid token will be rejected with **401 Unauthorized**.
 ## 🛡️ Scrape Exclusions
 
 The `GET /metrics` endpoint is excluded from:
-1. **Rate Limiting**: Scraper requests are never blocked by rate limit policies.
-2. **Request Logging**: Scrapes do not produce noise in `info.jsonl` files.
-3. **Self-Counting**: Calls to `/metrics` do not increment `http_requests_total`.
+1. **Request Logging**: Scrapes do not produce noise in `info.jsonl` files.
+2. **Self-Counting**: Calls to `/metrics` do not increment `http_requests_total`.
 
 ---
 

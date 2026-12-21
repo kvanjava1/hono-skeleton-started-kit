@@ -3,11 +3,8 @@ export {
   resetConfigApp,
   configCors,
   resetConfigCors,
-  configRateLimiter,
-  resetConfigRateLimiter,
   type ConfigApp,
   type ConfigCors,
-  type ConfigRateLimiter,
 } from "./app.config.ts";
 export { getEnv, getEnvBool, getEnvNumber } from "./env.ts";
 export {

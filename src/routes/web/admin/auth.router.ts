@@ -12,7 +12,7 @@ import {
  * Web routes for the admin dashboard auth (plan D3 — no API surface).
  * Paths resolve from the ROUTES.WEB.ADMIN registry — never string literals.
  * GET login is guest-only; both POSTs are CSRF-guarded; logout is
- * auth-only. Rate limiting comes from the global rateLimiterMiddleware.
+ * auth-only.
  */
 export const adminAuthWebRoutes = new Hono();
 

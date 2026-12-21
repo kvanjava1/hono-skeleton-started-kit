@@ -85,17 +85,6 @@ export function createLazyConfig<T extends object>(
   };
 }
 
-export interface ConfigRateLimiter {
-  windowMs: number;
-  max: number;
-}
-
-const { proxy: configRateLimiter, reset: resetConfigRateLimiter } = createLazyConfig((): ConfigRateLimiter => ({
-  windowMs: getEnvNumber("RATE_LIMIT_WINDOW_MS", 900000),
-  max: getEnvNumber("RATE_LIMIT_MAX", 100),
-}));
-export { configRateLimiter, resetConfigRateLimiter };
-
 export interface ConfigCors {
   origin: string;
 }
