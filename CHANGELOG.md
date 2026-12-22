@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - New standard document: `docs/standards/inertia-patterns.md`.
 
 ### 🔄 Changed
+- **Infrastructure split into `src/libraries/`**: the JSONL file transport behind the logger moved to `libraries/logging/` (`utils/logger.util.ts` stays the application-facing facade — level filtering, redaction, request-context enrichment, console output — so every `logger` import is unchanged), and the prom-client wrapper moved from `utils/metrics.util.ts` to `libraries/metrics/` (its six importers now reference the library directly). The unused aggregate `src/libraries/index.ts` barrel was removed; each library is imported via its own `index.ts`, mirroring `mail/`.
 - Vite now builds both the Tailwind CSS entry and the Svelte client entry (`vite.config.ts`, `@sveltejs/vite-plugin-svelte`); `.svelte` files are type-checked by `svelte-check` (`bun run check:frontend`, also wired into CI).
 - Scripts renamed for accuracy: `build:css` → `build:assets`, `dev:css` → `dev:assets` (one Vite build produces CSS + JS + manifest).
 - `src/utils/vite.util.ts`: extracted shared manifest loader (`loadViteManifest`) and added `getScriptEntry()` alongside the existing `getStyle()`.

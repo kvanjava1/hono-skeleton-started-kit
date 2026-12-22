@@ -15,10 +15,10 @@ src/
 ├── repositories/    # Database queries & data access
 ├── database/
 │   └── schema/      # Drizzle ORM table definitions
-├── libraries/       # Technical adapters & third-party wrappers (Mail transports)
+├── libraries/       # Technical adapters & third-party wrappers (Mail transports, JSONL log transport, Prometheus metrics)
 ├── mail/            # Mailable classes (envelope, content, JSX template linkage)
 ├── middlewares/     # HTTP middleware pipeline
-├── utils/           # Shared utilities & helpers (Mail facade, logger, cache)
+├── utils/           # Shared utilities & helpers (Mail facade, logger facade, cache)
 ├── queues/          # BullMQ queue wiring
 ├── jobs/            # Job definitions & handlers
 └── workers/         # Background worker entry point
@@ -152,8 +152,9 @@ Transport Driver (`src/libraries/mail/drivers/` -> Log / SMTP / Resend)
 - Organized by feature/domain (e.g., `src/database/schema/admin/user.schema.ts`).
 
 ### 7. Libraries & Transports (`src/libraries/`)
-- Pure infrastructure adapters and third-party protocol wrappers (e.g., `src/libraries/mail/drivers/` for SMTP, Resend, and Log).
-- Kept completely separate from domain services.
+- Pure infrastructure adapters and third-party protocol wrappers, one folder per category: `mail/drivers/` (SMTP, Resend, Log), `logging/` (the JSONL file transport behind the logger facade), and `metrics/` (the prom-client registry, counters, and histograms).
+- Each library is imported directly via its own entry (`src/libraries/<category>/index.ts`); there is no aggregate `libraries/index.ts` barrel.
+- Kept completely separate from domain services. Application-facing facades (`utils/mail.util.ts`, `utils/logger.util.ts`) live in `utils/` and orchestrate the libraries; the logger facade owns level filtering, redaction, request-context enrichment, and console output, while `libraries/logging/` only persists pre-built entries to dated JSONL files.
 
 ### 8. Mailables & Email Templates (`src/mail/` & `resources/views/emails/`)
 - **Mailable classes** (`src/mail/`) define email metadata (subject, sender, CC/BCC) and bind data to JSX templates.

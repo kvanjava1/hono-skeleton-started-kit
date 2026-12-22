@@ -40,6 +40,7 @@ export const ROUTES = {
   // src/routes/system/index.ts). BASE_PATH lets middleware skip the whole
   // surface with one prefix check — new system routes never add new ifs.
   SYSTEM: {
+    ROOT: "/",
     BASE_PATH: "/system",
     HEALTH: {
       LIVENESS: "/system/health",

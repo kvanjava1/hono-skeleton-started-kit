@@ -37,7 +37,7 @@ const { requestContext } = await import("../../src/utils/context.util.ts");
 const { logger } = await import("../../src/utils/logger.util.ts");
 const { resetConfigApp } = await import("../../src/configs/index.ts");
 const { renderMetrics, resetMetrics } = await import(
-  "../../src/utils/metrics.util.ts"
+  "../../src/libraries/metrics/index.ts"
 );
 
 afterAll(() => {

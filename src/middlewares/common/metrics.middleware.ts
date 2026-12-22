@@ -8,7 +8,7 @@ import {
   httpRequestDurationMs,
   httpRequestsTotal,
   normalizeRoutePath,
-} from "../../utils/metrics.util.ts";
+} from "../../libraries/metrics/index.ts";
 import { transformError } from "./errorHandler.ts";
 
 export const metricsMiddleware = async (

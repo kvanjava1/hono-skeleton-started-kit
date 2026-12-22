@@ -6,7 +6,7 @@ import {
   normalizeRoutePath,
   renderMetrics,
   resetMetrics,
-} from "../../src/utils/metrics.util.ts";
+} from "../../src/libraries/metrics/index.ts";
 
 describe("normalizeRoutePath", () => {
   test("converts :param into {param}", () => {

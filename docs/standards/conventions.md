@@ -22,7 +22,7 @@ All new features should be placed in dedicated sub-folders organized by domain (
 | **Jobs** | `camelCase.job.ts` | `src/jobs/<domain>/` | `sendEmail.job.ts` |
 | **Mailables** | `PascalCase.mail.ts` | `src/mail/` | `Welcome.mail.ts` |
 | **Email Views** | `PascalCaseEmail.tsx` | `resources/views/emails/` | `WelcomeEmail.tsx` |
-| **Libraries** | `camelCase.driver.ts` | `src/libraries/<category>/` | `smtp.driver.ts` |
+| **Libraries** | `index.ts` entry, `camelCase.driver.ts` transports | `src/libraries/<category>/` | `mail/drivers/smtp.driver.ts`, `logging/jsonl.driver.ts` |
 | **Middlewares** | `camelCase.middleware.ts` | `src/middlewares/<group>/` | `auth.middleware.ts` |
 | **Utils** | `camelCase.util.ts` | `src/utils/` | `logger.util.ts`, `mail.util.ts` |
 | **DB Connections** | `snake_case.connection.ts`| `src/database/` | `sqlite.connection.ts` |

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import { configApp } from "../../configs/index.ts";
+import { ROUTES } from "../../configs/routes.config.ts";
 import { healthRoutes } from "./health/health.router.ts";
 import { metricsRoutes } from "./metrics/metrics.router.ts";
 import { createDocsRouter } from "./docs/docs.router.ts";
@@ -19,13 +20,13 @@ export const createSystemRoutes = (apiRoutes: OpenAPIHono): Hono => {
   const systemRoutes = new Hono();
 
   // Health probes (/system/health, /system/health/ready)
-  systemRoutes.route("/", healthRoutes);
+  systemRoutes.route(ROUTES.SYSTEM.ROOT, healthRoutes);
 
   // /system/metrics (Prometheus — runtime-gated by METRICS_ENABLED in the handler)
-  systemRoutes.route("/", metricsRoutes);
+  systemRoutes.route(ROUTES.SYSTEM.ROOT, metricsRoutes);
 
   if (configApp.apiDocsEnabled) {
-    systemRoutes.route("/", createDocsRouter(apiRoutes));
+    systemRoutes.route(ROUTES.SYSTEM.ROOT, createDocsRouter(apiRoutes));
   }
 
   return systemRoutes;

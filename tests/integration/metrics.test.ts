@@ -5,7 +5,7 @@ setupTestEnvironment({ METRICS_ENABLED: "true", LOG_LEVEL: "error" });
 
 import { app } from "../../src/app.ts";
 import { resetConfigApp } from "../../src/configs/index.ts";
-import { resetMetrics } from "../../src/utils/metrics.util.ts";
+import { resetMetrics } from "../../src/libraries/metrics/index.ts";
 
 beforeEach(() => {
   resetMetrics();

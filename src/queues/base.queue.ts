@@ -9,7 +9,7 @@ import { logger } from "../utils/logger.util.ts";
 import {
   queueJobDurationMs,
   queueJobsTotal,
-} from "../utils/metrics.util.ts";
+} from "../libraries/metrics/index.ts";
 
 const getQueueConnectionOptions = (
   connectionName: RedisConnectionName = "redis1",

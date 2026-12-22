@@ -5,7 +5,7 @@ import { errorResponse } from "../../utils/response.util.ts";
 import {
   metricsContentType,
   renderMetrics,
-} from "../../utils/metrics.util.ts";
+} from "../../libraries/metrics/index.ts";
 
 /**
  * Prometheus metrics endpoint (/system/metrics).
