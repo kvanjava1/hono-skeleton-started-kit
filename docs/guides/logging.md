@@ -20,6 +20,16 @@ storages/logs/
 └── cli/                  # Migration & Seeder CLI logs (SERVICE_NAME=cli)
 ```
 
+### Pinning the storage location (`STORAGE_PATH`)
+
+The `storages/` root defaults to `./storages`, **relative to the working directory**. A compiled binary (`bun build --compile`) launched from another folder therefore writes its logs next to that folder, not the project. Set `STORAGE_PATH` to a fixed (ideally absolute) path to pin the location regardless of where the process runs:
+
+```bash
+STORAGE_PATH=/var/www/myapp/storages ./server
+```
+
+This also relocates the default SQLite DB file (`SQLITE_DB_PATH_1` still overrides the DB path specifically). See `.env.example`.
+
 ---
 
 ## 📝 Log Formats

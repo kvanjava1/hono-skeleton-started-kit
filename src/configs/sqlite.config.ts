@@ -1,4 +1,5 @@
 import { getEnv } from "./env.ts";
+import { storagePath } from "./storage.config.ts";
 
 export interface SqliteConnectionConfig {
   envKey: string;
@@ -12,7 +13,7 @@ export interface SqliteConfig {
 const defaultConnections = {
   sqlite1: {
     envKey: "SQLITE_DB_PATH_1",
-    defaultPath: "./storages/database/sqlite/sqlite1.dev.db",
+    relativePath: "database/sqlite/sqlite1.dev.db",
   },
 } as const;
 
@@ -25,7 +26,7 @@ export const configSqlite = (): SqliteConfig => {
         name,
         {
           envKey: definition.envKey,
-          dbPath: getEnv(definition.envKey, definition.defaultPath),
+          dbPath: getEnv(definition.envKey, storagePath(definition.relativePath)),
         },
       ]),
     ) as unknown as SqliteConfig;

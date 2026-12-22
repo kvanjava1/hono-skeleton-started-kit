@@ -1,9 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { LOG_LEVELS, type LogLevel } from '../../configs/constants.ts';
-import { configApp } from '../../configs/index.ts';
-
-const LOGS_BASE_PATH = './storages/logs';
+import { configApp, storagePath } from '../../configs/index.ts';
 
 export const serviceName = process.env.SERVICE_NAME || 'app';
 
@@ -41,7 +39,7 @@ const cleanupOldLogs = (serviceDir: string): void => {
 };
 
 const ensureLogDirectory = (date: string): string => {
-  const serviceDir = path.join(LOGS_BASE_PATH, serviceName);
+  const serviceDir = path.join(storagePath("logs"), serviceName);
   const dateDir = path.join(serviceDir, date);
 
   if (!fs.existsSync(dateDir)) {

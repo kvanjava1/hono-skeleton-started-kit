@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🚀 Added
+- **`STORAGE_PATH` env pins the storage root** (logs + default SQLite DB file). Defaults to `./storages` (cwd-relative); set an absolute path so a compiled binary writes to a fixed location regardless of the working directory (`STORAGE_PATH=/var/www/myapp/storages ./server`). `SQLITE_DB_PATH_1` still overrides the DB path specifically. New `src/configs/storage.config.ts` (`getStorageRoot`/`storagePath`), wired into the JSONL log transport and the SQLite config.
+
 ---
 
 ## [1.0.0-beta.3] - 2026-12-22

@@ -7,6 +7,7 @@ export {
   type ConfigCors,
 } from "./app.config.ts";
 export { getEnv, getEnvBool, getEnvNumber } from "./env.ts";
+export { getStorageRoot, storagePath } from "./storage.config.ts";
 export {
   configMongo,
   resetConfigMongo,
