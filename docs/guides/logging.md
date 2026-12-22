@@ -28,7 +28,7 @@ storages/logs/
 Every log line is a standalone, compressed JSON object:
 
 ```jsonl
-{"time":"2026-10-27T05:51:02.000Z","level":"INFO","service":"app","reqId":"18b205f0-...","module":"Http","msg":"Request completed","data":{"method":"GET","path":"/api/health","status":200,"durationMs":13,"ip":"127.0.0.1"}}
+{"time":"2026-10-27T05:51:02.000Z","level":"INFO","service":"app","reqId":"18b205f0-...","module":"Http","msg":"Request completed","data":{"method":"GET","path":"/system/health","status":200,"durationMs":13,"ip":"127.0.0.1"}}
 ```
 
 | Field | Required | Description |
@@ -43,7 +43,7 @@ Every log line is a standalone, compressed JSON object:
 
 ### 2. Console Format (Human-Readable)
 ```text
-[2026-10-27 12:51:02] [INFO] [ID: 18b205f0-...] [Http] Request completed { method: "GET", path: "/api/health", status: 200, durationMs: 13 }
+[2026-10-27 12:51:02] [INFO] [ID: 18b205f0-...] [Http] Request completed { method: "GET", path: "/system/health", status: 200, durationMs: 13 }
 ```
 
 ---

@@ -34,18 +34,21 @@ export const ROUTES = {
   API: {
     BASE_PATH: "/api",
   },
-  // Non-API operational surface (not part of the OpenAPI contract): health
-  // probes, Prometheus metrics, and docs. Docs endpoints are gated by
-  // API_DOCS_ENABLED at mount time (see src/routes/system/index.ts).
+  // Operational surface under its own /system prefix (plain Hono, NOT part
+  // of the OpenAPI contract): health probes, Prometheus metrics, and docs.
+  // Docs endpoints are gated by API_DOCS_ENABLED at mount time (see
+  // src/routes/system/index.ts). BASE_PATH lets middleware skip the whole
+  // surface with one prefix check — new system routes never add new ifs.
   SYSTEM: {
+    BASE_PATH: "/system",
     HEALTH: {
-      LIVENESS: "/api/health",
-      READY: "/api/health/ready",
+      LIVENESS: "/system/health",
+      READY: "/system/health/ready",
     },
-    METRICS: "/metrics",
+    METRICS: "/system/metrics",
     DOCS: {
-      SPEC: "/api/spec",
-      UI: "/api/docs",
+      SPEC: "/system/spec",
+      UI: "/system/docs",
     },
   },
 } as const;

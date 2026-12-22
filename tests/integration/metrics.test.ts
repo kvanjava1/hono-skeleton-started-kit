@@ -14,9 +14,9 @@ beforeEach(() => {
   resetConfigApp();
 });
 
-describe("GET /metrics", () => {
+describe("GET /system/metrics", () => {
   test("returns 200 with Prometheus text when enabled", async () => {
-    const res = await app.fetch(new Request("http://localhost/metrics"));
+    const res = await app.fetch(new Request("http://localhost/system/metrics"));
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/plain");
 
@@ -28,7 +28,7 @@ describe("GET /metrics", () => {
     await app.fetch(new Request("http://localhost/admin/login"));
 
     const text = await (
-      await app.fetch(new Request("http://localhost/metrics"))
+      await app.fetch(new Request("http://localhost/system/metrics"))
     ).text();
 
     expect(text).toMatch(
@@ -36,34 +36,40 @@ describe("GET /metrics", () => {
     );
   });
 
-  test("classifies requests as api or web via the kind label", async () => {
+  test("classifies requests as system or web via the kind label", async () => {
     await app.fetch(new Request("http://localhost/admin/login"));
-    await app.fetch(new Request("http://localhost/api/health"));
+    await app.fetch(new Request("http://localhost/system/health"));
 
     const text = await (
-      await app.fetch(new Request("http://localhost/metrics"))
+      await app.fetch(new Request("http://localhost/system/metrics"))
     ).text();
 
     expect(text).toMatch(/http_requests_total\{[^}]*kind="web"[^}]*\}/);
-    expect(text).toMatch(/http_requests_total\{[^}]*kind="api"[^}]*\}/);
+    expect(text).toMatch(/http_requests_total\{[^}]*kind="system"[^}]*\}/);
   });
 
-  test("does not record requests to /metrics itself", async () => {
-    await app.fetch(new Request("http://localhost/metrics"));
-    await app.fetch(new Request("http://localhost/metrics"));
+  test("does not record requests to /system/metrics itself", async () => {
+    await app.fetch(new Request("http://localhost/system/metrics"));
+    await app.fetch(new Request("http://localhost/system/metrics"));
 
     const text = await (
-      await app.fetch(new Request("http://localhost/metrics"))
+      await app.fetch(new Request("http://localhost/system/metrics"))
     ).text();
 
-    expect(text).not.toContain('path="/metrics"');
+    expect(text).not.toContain('path="/system/metrics"');
+  });
+
+  test("does not create a session or set cookies on scrapes", async () => {
+    const res = await app.fetch(new Request("http://localhost/system/metrics"));
+    expect(res.status).toBe(200);
+    expect(res.headers.getSetCookie()).toEqual([]);
   });
 
   test("returns 404 when metrics are disabled", async () => {
     process.env.METRICS_ENABLED = "false";
     resetConfigApp();
 
-    const res = await app.fetch(new Request("http://localhost/metrics"));
+    const res = await app.fetch(new Request("http://localhost/system/metrics"));
     expect(res.status).toBe(404);
   });
 
@@ -72,12 +78,12 @@ describe("GET /metrics", () => {
     resetConfigApp();
 
     const unauthorized = await app.fetch(
-      new Request("http://localhost/metrics"),
+      new Request("http://localhost/system/metrics"),
     );
     expect(unauthorized.status).toBe(401);
 
     const authorized = await app.fetch(
-      new Request("http://localhost/metrics", {
+      new Request("http://localhost/system/metrics", {
         headers: { "x-metrics-token": "secret-token" },
       }),
     );

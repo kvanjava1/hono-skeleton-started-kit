@@ -31,7 +31,7 @@ const EXPECTED_API_PATHS = new Set(collectPaths(endpointBlocks));
 
 describe("API route contract (registry ↔ OpenAPI spec)", () => {
   test("spec paths match the ROUTES.API registry exactly", async () => {
-    const res = await app.fetch(new Request("http://localhost/api/spec"));
+    const res = await app.fetch(new Request("http://localhost/system/spec"));
     expect(res.status).toBe(200);
 
     const spec = (await res.json()) as { paths: Record<string, unknown> };
@@ -41,7 +41,7 @@ describe("API route contract (registry ↔ OpenAPI spec)", () => {
   });
 
   test("system endpoints (metrics, docs) are not part of the API spec", async () => {
-    const res = await app.fetch(new Request("http://localhost/api/spec"));
+    const res = await app.fetch(new Request("http://localhost/system/spec"));
     const spec = (await res.json()) as { paths: Record<string, unknown> };
 
     for (const path of Object.keys(spec.paths)) {
@@ -54,10 +54,10 @@ describe("API route contract (registry ↔ OpenAPI spec)", () => {
 
 describe("API docs gate (API_DOCS_ENABLED)", () => {
   test("spec and Scalar UI respond when the flag is true", async () => {
-    const spec = await app.fetch(new Request("http://localhost/api/spec"));
+    const spec = await app.fetch(new Request("http://localhost/system/spec"));
     expect(spec.status).toBe(200);
 
-    const ui = await app.fetch(new Request("http://localhost/api/docs"));
+    const ui = await app.fetch(new Request("http://localhost/system/docs"));
     expect(ui.status).toBe(200);
     expect(await ui.text()).toContain("Scalar");
   });
@@ -71,12 +71,12 @@ describe("API docs gate (API_DOCS_ENABLED)", () => {
 
     try {
       const spec = await gatedApp.fetch(
-        new Request("http://localhost/api/spec"),
+        new Request("http://localhost/system/spec"),
       );
       expect(spec.status).toBe(404);
 
       const ui = await gatedApp.fetch(
-        new Request("http://localhost/api/docs"),
+        new Request("http://localhost/system/docs"),
       );
       expect(ui.status).toBe(404);
     } finally {

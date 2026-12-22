@@ -54,7 +54,7 @@ describe("request log format", () => {
 
     try {
       await app.fetch(
-        new Request("http://localhost/api/health", {
+        new Request("http://localhost/system/health", {
           headers: { "x-forwarded-for": "10.7.7.7" },
         }),
       );
@@ -68,7 +68,7 @@ describe("request log format", () => {
     expect(entry).toBeDefined();
     expect(entry!.data).toMatchObject({
       method: "GET",
-      path: "/api/health",
+      path: "/system/health",
       status: 200,
       ip: "10.7.7.7",
     });

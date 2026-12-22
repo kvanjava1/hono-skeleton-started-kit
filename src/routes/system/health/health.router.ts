@@ -8,7 +8,7 @@ import {
 const HEALTH = ROUTES.SYSTEM.HEALTH;
 
 /**
- * Health probes (/api/health, /api/health/ready).
+ * Health probes (/system/health, /system/health/ready).
  * Operational surface, not part of the OpenAPI contract — plain Hono with
  * absolute registry paths (system routers are mounted at "/").
  */

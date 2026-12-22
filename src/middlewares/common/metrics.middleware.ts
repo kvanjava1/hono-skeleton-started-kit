@@ -33,7 +33,11 @@ export const metricsMiddleware = async (
     throw error;
   } finally {
     const path = normalizeRoutePath(c.req.routePath);
-    const kind = classifyRequestKind(c.req.path, ROUTES.API.BASE_PATH);
+    const kind = classifyRequestKind(
+      c.req.path,
+      ROUTES.API.BASE_PATH,
+      ROUTES.SYSTEM.BASE_PATH,
+    );
     httpRequestsTotal.inc({ method, path, status: String(status), kind });
     httpRequestDurationMs.observe({ method, path, kind }, Date.now() - start);
   }

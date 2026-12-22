@@ -37,6 +37,7 @@ export const showAdminLogin = async (c: Context) =>
 export const loginAdmin = async (c: Context) => {
   const parsed = LoginBody.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
+    logger.warn("[AuthWeb] Login failed", { reason: "invalid_input" });
     const errors = toInertiaErrorBag(parsed.error);
     if (c.req.header("X-Inertia")) {
       return inertiaValidationErrorResponse(c, loginOriginPage(), errors);
@@ -60,6 +61,13 @@ export const loginAdmin = async (c: Context) => {
     return c.redirect(ROUTES.WEB.ADMIN.DASHBOARD);
   } catch (error) {
     if (error instanceof ValidationError) {
+      // Audit trail: email + internal reason (unknown_email / deactivated /
+      // wrong_password). The client response below stays generic.
+      const reason = (error.data as { reason?: string } | null)?.reason;
+      logger.warn("[AuthWeb] Login failed", {
+        email: parsed.data.email,
+        reason,
+      });
       // Generic credential failure — same message for wrong password,
       // unknown email, and deactivated accounts (plan D3).
       const errors = { form: error.message };

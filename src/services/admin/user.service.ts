@@ -51,7 +51,14 @@ export const getDummyHash = (): Promise<string> => {
   return dummyHashPromise;
 };
 
-const invalidCredentials = () => new ValidationError(MESSAGES.AUTH_INVALID_CREDENTIALS);
+/**
+ * Generic credential error — the client message never reveals which part
+ * failed (anti user-enumeration, plan D3). The machine-readable `reason`
+ * rides in `data` for the audit log at the call site; controllers never
+ * expose it to the client.
+ */
+const invalidCredentials = (reason: string) =>
+  new ValidationError(MESSAGES.AUTH_INVALID_CREDENTIALS, { reason });
 
 /**
  * Verifies an email/password pair against an ACTIVE, non-deleted user.
@@ -67,16 +74,16 @@ export const verifyCredentials = async (
 
   if (!user) {
     await Bun.password.verify(password, await getDummyHash());
-    throw invalidCredentials();
+    throw invalidCredentials("unknown_email");
   }
 
   if (!user.isActive) {
     await Bun.password.verify(password, user.passwordHash);
-    throw invalidCredentials();
+    throw invalidCredentials("deactivated");
   }
 
   const valid = await Bun.password.verify(password, user.passwordHash);
-  if (!valid) throw invalidCredentials();
+  if (!valid) throw invalidCredentials("wrong_password");
 
   return user;
 };
@@ -92,6 +99,17 @@ export const findUser = async (id: number): Promise<User> => {
     throw new NotFoundError(MESSAGES.USER_NOT_FOUND);
   }
   return user;
+};
+
+/**
+ * Session revalidation for authGuard: returns the user only when the row
+ * exists (not soft-deleted) and is active. Null means the session claim
+ * must be dropped — a deactivated admin loses access immediately instead
+ * of keeping it until the session cookie expires.
+ */
+export const findActiveUser = async (id: number): Promise<User | null> => {
+  const user = await findUserById(id);
+  return user && user.isActive ? user : null;
 };
 
 export const createUser = async (input: {

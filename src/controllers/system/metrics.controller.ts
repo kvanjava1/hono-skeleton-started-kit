@@ -8,7 +8,7 @@ import {
 } from "../../utils/metrics.util.ts";
 
 /**
- * Prometheus metrics endpoint (/metrics).
+ * Prometheus metrics endpoint (/system/metrics).
  * Gated by METRICS_ENABLED, optionally protected by the x-metrics-token header.
  */
 export const getMetrics = async (c: Context) => {

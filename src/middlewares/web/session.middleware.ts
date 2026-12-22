@@ -24,7 +24,15 @@ declare module "hono" {
  * JSON API contract stays cookie-free.
  */
 export const webSessionMiddleware: MiddlewareHandler = async (c, next) => {
-  if (c.req.path.startsWith(ROUTES.API.BASE_PATH)) return next();
+  // The API and system surfaces stay cookie-free — one prefix check per
+  // surface, so new routes never add new ifs. Hono merges sub-app routes
+  // into the global router, so this "*" middleware also sees them.
+  if (
+    c.req.path.startsWith(ROUTES.API.BASE_PATH) ||
+    c.req.path.startsWith(ROUTES.SYSTEM.BASE_PATH)
+  ) {
+    return next();
+  }
 
   const session = await loadWebSession(c);
   c.set("webSession", session);

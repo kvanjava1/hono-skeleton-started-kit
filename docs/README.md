@@ -11,7 +11,7 @@ flowchart TD
         Router["Router Registry (src/routes/)"]
         WebRoute["Web Routes (SSR)"]
         ApiRoute["OpenAPI Routes (/api)"]
-        MetricsRoute["Metrics (/metrics)"]
+        MetricsRoute["Metrics (/system/metrics)"]
         
         Router --> WebRoute
         Router --> ApiRoute
@@ -72,7 +72,7 @@ Workflow-oriented operational guides.
 - [Queues & Workers](./guides/queues.md) — Asynchronous background jobs via BullMQ & Redis.
 - [Mail System](./guides/mail.md) — Laravel-style Mailable architecture, Hono JSX email templates, multi-driver transports, and BullMQ queue integration.
 - [Logging](./guides/logging.md) — Structured JSONL logging, buffered write streams, and context tracing.
-- [Metrics](./guides/metrics.md) — Prometheus metrics (`/metrics`), latency histograms, and authentication tokens.
+- [Metrics](./guides/metrics.md) — Prometheus metrics (`/system/metrics`), latency histograms, and authentication tokens.
 
 ### 📐 3. [Standards](./standards/README.md)
 Architecture rules and code conventions for this repository.

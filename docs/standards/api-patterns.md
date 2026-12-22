@@ -57,6 +57,7 @@ export const down = async (db: Database): Promise<void> => {
 ```
 
 Run the migration:
+
 ```bash
 bun run migrate sqlite
 ```
@@ -122,8 +123,47 @@ export type ProductIdParamInput = z.infer<typeof ProductIdParam>;
 export type CreateProductBodyInput = z.infer<typeof CreateProductBody>;
 ```
 
+Response schemas live in the same file — the `{ status, message, data }`
+envelope is part of the contract, not just prose:
+
+```ts
+/** Response DTO — the shape `successResponse` puts in `data`. */
+export const ProductSchema = z.object({
+  id: z.number().int().openapi({ example: 1 }),
+  name: z.string().openapi({ example: 'Wireless Mouse' }),
+  price: z.number().openapi({ example: 29.99 }),
+  stock: z.number().int().openapi({ example: 100 }),
+  createdAt: z.string().openapi({ example: '2026-10-27 08:00:00' }),
+  updatedAt: z.string().openapi({ example: '2026-10-27 08:00:00' }),
+});
+
+/** Standard success envelope (`successResponse`) — one per payload shape. */
+const successEnvelope = <T extends z.ZodTypeAny>(data: T) =>
+  z.object({
+    status: z.literal('success'),
+    message: z.string(),
+    data,
+  });
+
+export const ProductResponse = successEnvelope(ProductSchema);
+export const ProductListResponse = successEnvelope(z.array(ProductSchema));
+
+/** Standard error envelope (Global Error Handler + openApiValidationHook). */
+export const ErrorResponse = z.object({
+  status: z.literal('error'),
+  message: z.string(),
+  data: z.unknown().nullable().openapi({
+    description: 'Validation issues for 400, otherwise null',
+  }),
+  requestId: z.string().optional(),
+});
+```
+
 > [!TIP]
-> This schema is used by `@hono/zod-openapi` for both runtime request validation and Swagger/Scalar documentation at `/api/docs`.
+> These schemas are used by `@hono/zod-openapi` for both runtime request validation and Swagger/Scalar documentation at `/system/docs`.
+> When a second domain lands, extract `successEnvelope` and `ErrorResponse`
+> into `src/validations/common/response.ts` so every domain documents the
+> exact same contract.
 
 ---
 
@@ -237,14 +277,20 @@ Registry conventions (see `ROUTES.API.EXAMPLE.CRUDS` for a live reference):
 
 - **Absolute paths** starting with `/api`, written with the **OpenAPI `{name}` param notation** (not Hono's `:name`) — `@hono/zod-openapi` converts `{id}` to `:id` internally for routing.
 - Action names are method-agnostic (`LIST/CREATE/SHOW/UPDATE/DELETE`, plus feature-specific ones like `JOB`).
-- `ROUTES.SYSTEM` holds the non-API surface (`/metrics`, docs) — never put those in `ROUTES.API`.
+- `ROUTES.SYSTEM` holds the operational surface under `/system/*` (health, metrics, docs) — never put those in `ROUTES.API`.
 
-Create the sub-router in `src/routes/api/product/product.router.ts`, pulling every path from the registry:
+Create the sub-router in `src/routes/api/product/product.router.ts`, pulling every path from the registry. Every route declares an `operationId` (stable method names for generated clients) and a **schema for every response it can emit** — the success envelope plus each error status the handler, the validation hook, or the Global Error Handler may produce (400 validation, 404 `NotFoundError`, 409 `ConflictError`, 500 unexpected):
 
 ```ts
 import { OpenAPIHono, createRoute } from '@hono/zod-openapi';
 import { listProducts, getProduct, createProduct } from '../../../controllers/api/product/product.controller.ts';
-import { ProductIdParam, CreateProductBody } from '../../../validations/product/product.ts';
+import {
+  ProductIdParam,
+  CreateProductBody,
+  ProductResponse,
+  ProductListResponse,
+  ErrorResponse,
+} from '../../../validations/product/product.ts';
 import { openApiValidationHook } from '../../../utils/openapi.util.ts';
 import { ROUTES } from '../../../configs/routes.config.ts';
 
@@ -261,8 +307,16 @@ productRouter.openapi(
     path: PRODUCTS.LIST,
     tags: ['Products'],
     summary: 'List all products',
+    operationId: 'listProducts',
     responses: {
-      200: { description: 'Products retrieved successfully' },
+      200: {
+        description: 'Products retrieved successfully',
+        content: { 'application/json': { schema: ProductListResponse } },
+      },
+      500: {
+        description: 'Unexpected server error',
+        content: { 'application/json': { schema: ErrorResponse } },
+      },
     },
   }),
   listProducts
@@ -275,6 +329,7 @@ productRouter.openapi(
     path: PRODUCTS.CREATE,
     tags: ['Products'],
     summary: 'Create a new product',
+    operationId: 'createProduct',
     request: {
       body: {
         content: {
@@ -283,8 +338,18 @@ productRouter.openapi(
       },
     },
     responses: {
-      201: { description: 'Product created successfully' },
-      400: { description: 'Validation error' },
+      201: {
+        description: 'Product created successfully',
+        content: { 'application/json': { schema: ProductResponse } },
+      },
+      400: {
+        description: 'Validation error',
+        content: { 'application/json': { schema: ErrorResponse } },
+      },
+      500: {
+        description: 'Unexpected server error',
+        content: { 'application/json': { schema: ErrorResponse } },
+      },
     },
   }),
   createProduct
@@ -300,10 +365,12 @@ apiRoutes.route('/', productRouter);
 ```
 
 Your endpoint now automatically:
+
 1. Validates incoming requests at runtime (returning a standardized 400 error if input fails schema validation).
-2. Registers itself on the interactive OpenAPI documentation at `GET /api/docs` (dev/test only — gated by `API_DOCS_ENABLED`).
+2. Registers itself on the interactive OpenAPI documentation at `GET /system/docs` (dev/test only — gated by `API_DOCS_ENABLED`).
 3. Adheres to the standard response contract `{ status, message, data }`.
-4. Is covered by the API contract test (`tests/integration/apiContract.test.ts`): the golden path list compares the OpenAPI spec against `ROUTES.API`, so a path change that forgets the registry (or vice versa) fails CI.
+4. Documents that contract in the spec — success and error envelope schemas plus an `operationId` — so generated clients get typed payloads instead of `unknown`.
+5. Is covered by the API contract test (`tests/integration/apiContract.test.ts`): the golden path list compares the OpenAPI spec against `ROUTES.API`, so a path change that forgets the registry (or vice versa) fails CI.
 
 ---
 

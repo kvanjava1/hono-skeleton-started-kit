@@ -25,8 +25,15 @@ export const httpRequestDurationMs = new Histogram({
   registers: [registry],
 });
 
-export const classifyRequestKind = (path: string, apiBasePath: string): string =>
-  path.startsWith(apiBasePath) ? "api" : "web";
+export const classifyRequestKind = (
+  path: string,
+  apiBasePath: string,
+  systemBasePath: string,
+): string => {
+  if (path.startsWith(systemBasePath)) return "system";
+  if (path.startsWith(apiBasePath)) return "api";
+  return "web";
+};
 
 export const queueJobsTotal = new Counter({
   name: "queue_jobs_total",

@@ -25,7 +25,7 @@ This directory contains workflow-oriented operational guides for the Hono Skelet
   File-based JSONL logging, buffered write streams, daily rotation, and `requestId` tracing.
 
 - **[Prometheus Metrics](./metrics.md)**  
-  Prometheus metrics endpoint (`/metrics`), histogram latency monitoring, and token protection.
+  Prometheus metrics endpoint (`/system/metrics`), histogram latency monitoring, and token protection.
 
 ---
 

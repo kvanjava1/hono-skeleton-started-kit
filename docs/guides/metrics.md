@@ -1,6 +1,6 @@
 # Prometheus Metrics Guide
 
-The application exposes ready-to-use Prometheus metrics at `GET /metrics` for scrapers and observability platforms (such as Prometheus, VictoriaMetrics, Datadog, or Grafana Agent).
+The application exposes ready-to-use Prometheus metrics at `GET /system/metrics` for scrapers and observability platforms (such as Prometheus, VictoriaMetrics, Datadog, or Grafana Agent). The whole operational surface lives under its own `/system` prefix (health, metrics, docs) — **not** Prometheus's default `/metrics` — so scrapers must set `metrics_path` explicitly (see the example below).
 
 ---
 
@@ -9,7 +9,7 @@ The application exposes ready-to-use Prometheus metrics at `GET /metrics` for sc
 By default, the metrics endpoint is disabled (`404 Not Found`). To enable it, configure your `.env` file:
 
 ```env
-METRICS_ENABLED=true    # true -> Enables the /metrics endpoint
+METRICS_ENABLED=true    # true -> Enables the /system/metrics endpoint
 METRICS_TOKEN=          # Optional: Shared secret token for authorization
 ```
 
@@ -33,15 +33,15 @@ Requests lacking a valid token will be rejected with **401 Unauthorized**.
 
 ### Label Conventions:
 - `path`: Uses normalized route patterns (e.g., `/admin/users/{id}`), not raw URL paths like `/admin/users/123`, preventing cardinality explosions in metric backends.
-- `kind`: Categorized as `api` for endpoints starting with `/api`, and `web` for SSR pages.
+- `kind`: Categorized as `api` for endpoints starting with `/api`, `system` for the operational surface under `/system`, and `web` for SSR pages.
 
 ---
 
 ## 🛡️ Scrape Exclusions
 
-The `GET /metrics` endpoint is excluded from:
+The `GET /system/metrics` endpoint is excluded from:
 1. **Request Logging**: Scrapes do not produce noise in `info.jsonl` files.
-2. **Self-Counting**: Calls to `/metrics` do not increment `http_requests_total`.
+2. **Self-Counting**: Calls to `/system/metrics` do not increment `http_requests_total`.
 
 ---
 
@@ -51,7 +51,7 @@ The `GET /metrics` endpoint is excluded from:
 scrape_configs:
   - job_name: 'hono-multi-db-api'
     scrape_interval: 15s
-    metrics_path: '/metrics'
+    metrics_path: '/system/metrics'   # required — not Prometheus's default /metrics
     # When using METRICS_TOKEN:
     # http_headers:
     #   x-metrics-token: "secret123"

@@ -9,7 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🛡️ Security hardening (production-readiness follow-up)
+- **authGuard revalidates the session claim against the database** (`findActiveUser` in `src/services/admin/user.service.ts`): a deactivated or soft-deleted admin loses access immediately instead of keeping it until the session cookie expires; the stale claim is dropped and the visitor is redirected to login.
+- **System surface moved to its own `/system` prefix**: `/api/health[/ready]` → `/system/health[/ready]`, `/metrics` → `/system/metrics`, `/api/spec` → `/system/spec`, `/api/docs` → `/system/docs`. Three clean URL namespaces now mirror the three route folders (`/api` = OpenAPI domains, `/system` = operational, web pages = Inertia). `ROUTES.SYSTEM.BASE_PATH` added; the session middleware skips the API and system surfaces with one prefix check each — new system routes never add per-route ifs, and Prometheus scrapes no longer create sessions or answer with `Set-Cookie`. Scrapers must set `metrics_path: /system/metrics`; the metrics `kind` label gains a `system` value (`api` | `web` | `system`).
+- **Content-Security-Policy in production** (`src/configs/security.config.ts`): `default-src 'self'`, scripts locked to `'self'` + the SHA-256 hash of the theme pre-paint script (shared constant with `AppShell.tsx`, no `'unsafe-inline'` for scripts); development stays CSP-free for Vite HMR.
+- **`Referrer-Policy: strict-origin-when-cross-origin`** replaces Hono's `no-referrer` default so the Referer-based 303 redirect-back fallback (`inertia.util.ts`) and csrfGuard's Origin/Referer layer keep working in real browsers.
+- **CORS: no wildcard default** — empty `CORS_ORIGIN` means same-origin only (no CORS headers sent); cross-origin consumers need an explicit comma-separated allowlist, read per request. PATCH added to allowed methods; preflight `maxAge` 86400.
+- **`docs/standards/api-patterns.md` teaches the full response contract**: success/error envelope schemas, `operationId`, and declared error statuses on every example route (plus normalization of accidental heading/escape corruption in the working tree).
+- Tests: session revalidation (`adminAuth.test.ts`), cookie-free scrapes (`metrics.test.ts`), referrer policy (`web.test.ts`), CORS allowlist + preflight (`apiCors.test.ts`), CSP hash drift detector (`security.config.test.ts`).
+
 ### 🚀 Added
+- **Login audit trail**: failed logins now write a WARN log (`[AuthWeb] Login failed`) with the submitted email and an internal reason (`invalid_input` / `unknown_email` / `deactivated` / `wrong_password`) — previously the Inertia 422 path returned silently. The reason rides in `ValidationError.data` and is never exposed to the client (generic error preserved); success was already logged (`[AuthWeb] Login success`). Test: `adminAuth.test.ts` audit-log case.
 - **Admin dashboard — web-only login + User Management (no API surface):**
   - New `dashboard-admin` Inertia client app (`resources/js/apps/dashboard-admin/` + Vite entry): `Admin/Login` page and `Admin/Users/Index` page built on a reusable component layer.
   - **Web auth on the existing signed-cookie session**: `WebSession.userId` claim, `authGuard`/`guestGuard` (`src/middlewares/web/auth.middleware.ts`), `GET/POST /admin/login` (CSRF-guarded, generic credential error, CSRF-token rotation on login = session-fixation protection) and `POST /admin/logout`.

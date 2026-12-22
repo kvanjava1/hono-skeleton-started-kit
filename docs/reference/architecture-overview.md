@@ -55,9 +55,9 @@ The application runs in two distinct execution modes:
     │   │   └── admin/            # Admin dashboard (auth guards + User Management, web-only)
     │   ├── api/                  # API routes (OpenAPI endpoints only — currently empty)
     │   └── system/               # Non-API surface (plain Hono, not in the spec)
-    │       ├── health/           # /api/health, /api/health/ready
-    │       ├── metrics/          # /metrics (Prometheus)
-    │       └── docs/             # /api/spec, /api/docs (gated by API_DOCS_ENABLED)
+    │       ├── health/           # /system/health, /system/health/ready
+    │       ├── metrics/          # /system/metrics (Prometheus)
+    │       └── docs/             # /system/spec, /system/docs (gated by API_DOCS_ENABLED)
     ├── controllers/
     │   ├── system/               # Health, metrics & API docs handlers
     │   ├── web/                  # Web controllers (render Inertia pages)
@@ -97,14 +97,14 @@ The application runs in two distinct execution modes:
 - Data: `users` table on `sqlite1` (soft delete via `deleted_at`; partial unique index on `email` so soft-deleted emails are reusable). First account comes from the `AdminUserSeeder` (dev only — refuses to run in production).
 
 ### 2. System & Observability (not part of the OpenAPI spec)
-- `GET /api/health` — Liveness probe (verifies process is responsive).
-- `GET /api/health/ready` — Readiness probe (checks active database and Redis connections).
-- `GET /metrics` — Prometheus metrics (enabled when `METRICS_ENABLED=true`, optionally guarded by `x-metrics-token`).
+- `GET /system/health` — Liveness probe (verifies process is responsive).
+- `GET /system/health/ready` — Readiness probe (checks active database and Redis connections).
+- `GET /system/metrics` — Prometheus metrics (enabled when `METRICS_ENABLED=true`, optionally guarded by `x-metrics-token`).
 
 ### 3. API Documentation (dev/test only)
 Registered only when `API_DOCS_ENABLED=true` (default `false` — production answers a natural 404 because the routes are never mounted; see `src/routes/system/index.ts`).
-- `GET /api/spec` — OpenAPI 3.0 JSON specification.
-- `GET /api/docs` — Interactive Scalar API Reference UI.
+- `GET /system/spec` — OpenAPI 3.0 JSON specification.
+- `GET /system/docs` — Interactive Scalar API Reference UI.
 
 ### 4. API domains
 None registered yet — `ROUTES.API` holds only `BASE_PATH` (`/api`) and `src/routes/api/index.ts` mounts no domain. The wiring (registry → router → controller → service → repository) stays in place for the first real API; the mail worker (`send-email` queue) and the mail system remain available independently.

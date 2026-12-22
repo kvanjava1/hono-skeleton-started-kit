@@ -7,6 +7,8 @@ setupTestEnvironment();
 
 import { app } from "../../src/app.ts";
 import * as UserService from "../../src/services/admin/user.service.ts";
+import { findUserByEmail } from "../../src/repositories/admin/user.repository.ts";
+import { logger } from "../../src/utils/logger.util.ts";
 
 const LOGIN_PAGE_COMPONENT = "dashboard-admin\\/Admin\\/Login";
 
@@ -106,6 +108,57 @@ describe("Admin auth web (login/logout/guards)", () => {
     expect(body.props.errors.form).toBe(MESSAGES.AUTH_INVALID_CREDENTIALS);
   });
 
+  test("failed login writes a WARN audit log; the client error stays generic", async () => {
+    const calls: { message: string; data?: unknown }[] = [];
+    const originalWarn = logger.warn;
+    logger.warn = (message, data) => {
+      calls.push({ message, data });
+    };
+
+    const xsrf = jar.get("XSRF-TOKEN")!;
+    const attempt = (email: string, password: string) =>
+      app.fetch(
+        new Request(`${base}/admin/login`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: base,
+            cookie: cookieHeader(),
+            "x-xsrf-token": xsrf,
+            "x-inertia": "true",
+          },
+          body: JSON.stringify({ email, password }),
+        }),
+      );
+
+    try {
+      const wrongPassword = await attempt("auth-test@example.com", "totally-wrong");
+      expect(wrongPassword.status).toBe(422);
+      const unknownEmail = await attempt("ghost@example.com", "whatever-1");
+      expect(unknownEmail.status).toBe(422);
+
+      const bag = (await wrongPassword.json()) as {
+        props: { errors: { form: string } };
+      };
+      expect(bag.props.errors.form).toBe(MESSAGES.AUTH_INVALID_CREDENTIALS);
+    } finally {
+      logger.warn = originalWarn;
+    }
+
+    const failures = calls.filter(
+      (call) => call.message === "[AuthWeb] Login failed",
+    );
+    expect(failures.length).toBe(2);
+    expect(failures[0]!.data).toMatchObject({
+      email: "auth-test@example.com",
+      reason: "wrong_password",
+    });
+    expect(failures[1]!.data).toMatchObject({
+      email: "ghost@example.com",
+      reason: "unknown_email",
+    });
+  });
+
   test("POST /admin/login with valid credentials rotates the session and redirects to dashboard", async () => {
     const xsrf = jar.get("XSRF-TOKEN")!;
     const res = await app.fetch(
@@ -183,5 +236,70 @@ describe("Admin auth web (login/logout/guards)", () => {
       }),
     );
     expect(after.status).toBe(200);
+  });
+});
+
+describe("authGuard revalidates the session claim against the database", () => {
+  const base = "http://localhost";
+
+  /** Fresh login for auth-test@example.com; keeps the rotated session in the jar. */
+  const loginAgain = async () => {
+    storeCookies(await app.fetch(new Request(`${base}/admin/login`)));
+    const res = await app.fetch(
+      new Request(`${base}/admin/login`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: base,
+          cookie: cookieHeader(),
+          "x-xsrf-token": jar.get("XSRF-TOKEN")!,
+        },
+        body: JSON.stringify({
+          email: "auth-test@example.com",
+          password: "super-secret-1",
+        }),
+      }),
+    );
+    expect(res.status).toBe(302);
+    storeCookies(res);
+  };
+
+  test("deactivated admin is redirected to login and the claim is dropped", async () => {
+    await loginAgain();
+    const user = await findUserByEmail("auth-test@example.com");
+    await UserService.updateUser(user!.id, { isActive: false });
+
+    const res = await app.fetch(
+      new Request(`${base}/admin/users`, { headers: { cookie: cookieHeader() } }),
+    );
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/admin/login");
+    storeCookies(res);
+
+    // Claim cleared → guestGuard lets the now-anonymous session onto login.
+    const loginPage = await app.fetch(
+      new Request(`${base}/admin/login`, { headers: { cookie: cookieHeader() } }),
+    );
+    expect(loginPage.status).toBe(200);
+
+    await UserService.updateUser(user!.id, { isActive: true });
+  });
+
+  test("soft-deleted admin is redirected to login", async () => {
+    await loginAgain();
+    const user = await findUserByEmail("auth-test@example.com");
+    await UserService.deleteUser(user!.id);
+
+    const res = await app.fetch(
+      new Request(`${base}/admin`, { headers: { cookie: cookieHeader() } }),
+    );
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/admin/login");
+    storeCookies(res);
+
+    const loginPage = await app.fetch(
+      new Request(`${base}/admin/login`, { headers: { cookie: cookieHeader() } }),
+    );
+    expect(loginPage.status).toBe(200);
   });
 });

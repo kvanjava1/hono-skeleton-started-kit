@@ -20,18 +20,27 @@ describe("normalizeRoutePath", () => {
   });
 
   test("keeps static paths unchanged", () => {
-    expect(normalizeRoutePath("/api/health")).toBe("/api/health");
+    expect(normalizeRoutePath("/api/products")).toBe("/api/products");
   });
 });
 
 describe("classifyRequestKind", () => {
   test("classifies /api paths as api", () => {
-    expect(classifyRequestKind("/api/health", "/api")).toBe("api");
+    expect(classifyRequestKind("/api/products", "/api", "/system")).toBe("api");
   });
 
-  test("classifies non-api paths as web", () => {
-    expect(classifyRequestKind("/", "/api")).toBe("web");
-    expect(classifyRequestKind("/spa-demo", "/api")).toBe("web");
+  test("classifies /system paths as system", () => {
+    expect(classifyRequestKind("/system/health", "/api", "/system")).toBe(
+      "system",
+    );
+    expect(classifyRequestKind("/system/metrics", "/api", "/system")).toBe(
+      "system",
+    );
+  });
+
+  test("classifies everything else as web", () => {
+    expect(classifyRequestKind("/", "/api", "/system")).toBe("web");
+    expect(classifyRequestKind("/admin/users", "/api", "/system")).toBe("web");
   });
 });
 
@@ -43,20 +52,20 @@ describe("metrics registry", () => {
   test("counter increments and renders Prometheus text", async () => {
     httpRequestsTotal.inc({
       method: "GET",
-      path: "/api/health",
+      path: "/api/products",
       status: "200",
       kind: "api",
     });
 
     const output = await renderMetrics();
     expect(output).toContain(
-      'http_requests_total{method="GET",path="/api/health",status="200",kind="api"} 1',
+      'http_requests_total{method="GET",path="/api/products",status="200",kind="api"} 1',
     );
   });
 
   test("histogram records duration into cumulative buckets", async () => {
     httpRequestDurationMs.observe(
-      { method: "GET", path: "/api/health", kind: "api" },
+      { method: "GET", path: "/api/products", kind: "api" },
       14,
     );
 
@@ -68,7 +77,7 @@ describe("metrics registry", () => {
       /http_request_duration_ms_bucket\{[^}]*le="25"[^}]*\} 1/,
     );
     expect(output).toContain(
-      'http_request_duration_ms_count{method="GET",path="/api/health",kind="api"} 1',
+      'http_request_duration_ms_count{method="GET",path="/api/products",kind="api"} 1',
     );
   });
 });

@@ -6,8 +6,8 @@ import { metricsRoutes } from "./metrics/metrics.router.ts";
 import { createDocsRouter } from "./docs/docs.router.ts";
 
 /**
- * System surface: operational endpoints that are not part of the API
- * contract (health probes, /metrics, /api/spec, /api/docs). Mounted from
+ * System surface: operational endpoints under /system/* that are not part
+ * of the API contract (health probes, metrics, spec, docs). Mounted from
  * src/routes/index.ts.
  *
  * The docs router is gated here at mount time: when API_DOCS_ENABLED is
@@ -18,10 +18,10 @@ import { createDocsRouter } from "./docs/docs.router.ts";
 export const createSystemRoutes = (apiRoutes: OpenAPIHono): Hono => {
   const systemRoutes = new Hono();
 
-  // Health probes (/api/health, /api/health/ready)
+  // Health probes (/system/health, /system/health/ready)
   systemRoutes.route("/", healthRoutes);
 
-  // /metrics (Prometheus — runtime-gated by METRICS_ENABLED in the handler)
+  // /system/metrics (Prometheus — runtime-gated by METRICS_ENABLED in the handler)
   systemRoutes.route("/", metricsRoutes);
 
   if (configApp.apiDocsEnabled) {

@@ -11,7 +11,7 @@ import { ROUTES } from "../configs/routes.config.ts";
 export const registerAllRoutes = (app: Hono) => {
   app.route("/", apiRoutes);
   app.route("/", webRoutes);
-  // System surface (/metrics + gated /api/spec, /api/docs) — mounted after
+  // System surface (/system/* — metrics + gated spec/docs) — mounted after
   // apiRoutes so the OpenAPI registry is already populated for the spec.
   app.route("/", createSystemRoutes(apiRoutes));
   

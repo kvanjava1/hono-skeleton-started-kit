@@ -9,7 +9,7 @@ import { ROUTES } from "../../../configs/routes.config.ts";
 const DOCS = ROUTES.SYSTEM.DOCS;
 
 /**
- * OpenAPI documentation router (/api/spec, /api/docs).
+ * OpenAPI documentation router (/system/spec, /system/docs).
  * Lives under routes/system/ (not routes/api/) because these endpoints are
  * developer tooling, not part of the OpenAPI contract itself. Mounted from
  * src/routes/index.ts only when API_DOCS_ENABLED is true.

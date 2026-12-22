@@ -17,7 +17,7 @@ export const createGetApiSpec =
     );
 
 /**
- * Scalar interactive API reference UI; reads the spec from the /api/spec URL.
+ * Scalar interactive API reference UI; reads the spec from the /system/spec URL.
  */
 export const getApiDocsUi = () =>
   apiReference({ spec: { url: ROUTES.SYSTEM.DOCS.SPEC } });

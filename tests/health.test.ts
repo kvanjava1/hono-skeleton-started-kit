@@ -14,9 +14,9 @@ interface ReadinessCheckBody {
   error?: string;
 }
 
-describe("GET /api/health", () => {
+describe("GET /system/health", () => {
   test("returns 200 with uptime and timestamp", async () => {
-    const res = await app.fetch(new Request("http://localhost/api/health"));
+    const res = await app.fetch(new Request("http://localhost/system/health"));
     expect(res.status).toBe(200);
 
     const body = await res.json();
@@ -27,10 +27,10 @@ describe("GET /api/health", () => {
   });
 });
 
-describe("GET /api/health/ready", () => {
+describe("GET /system/health/ready", () => {
   test("returns 200 with dependency checks when all are up", async () => {
     const res = await app.fetch(
-      new Request("http://localhost/api/health/ready"),
+      new Request("http://localhost/system/health/ready"),
     );
     expect(res.status).toBe(200);
 
@@ -60,7 +60,7 @@ describe("GET /api/health/ready", () => {
 
     test("returns 503 with the failing check", async () => {
       const res = await app.fetch(
-        new Request("http://localhost/api/health/ready"),
+        new Request("http://localhost/system/health/ready"),
       );
       expect(res.status).toBe(503);
 

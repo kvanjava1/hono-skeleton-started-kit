@@ -45,9 +45,20 @@ DB_REDIS_ENABLED=true
 
 ```env
 LOG_LEVEL=info          # debug | info | warn | error
-METRICS_ENABLED=false   # true -> GET /metrics returns Prometheus text
-METRICS_TOKEN=          # optional shared secret for /metrics
+METRICS_ENABLED=false   # true -> GET /system/metrics returns Prometheus text
+METRICS_TOKEN=          # optional shared secret for /system/metrics
 ```
+
+## Configure CORS (API)
+
+```env
+CORS_ORIGIN=            # empty = same-origin only (no CORS headers sent)
+# Comma-separated allowlist for explicit cross-origin consumers:
+# CORS_ORIGIN=https://app.example.com,https://admin.example.com
+```
+
+There is no wildcard default — cross-origin readers must be listed explicitly.
+Credentials stay off (the API is cookie-free; sessions belong to the web layer).
 
 ### SQLite
 
@@ -151,9 +162,9 @@ the production `.env` (or process environment); `bun run server:code:prod`
 follows that value.
 
 ## Default Health Checks
-- API liveness: `GET /api/health`
-- API readiness: `GET /api/health/ready`
-- Prometheus metrics: `GET /metrics` (only when `METRICS_ENABLED=true`)
+- Liveness probe: `GET /system/health`
+- Readiness probe: `GET /system/health/ready`
+- Prometheus metrics: `GET /system/metrics` (only when `METRICS_ENABLED=true`)
 - Admin dashboard: `GET /admin/login` (Inertia.js + Svelte — run the seeder first for the dev account)
 - Web root: `GET /` answers 404 by design (no root page; the example CRUD demo was removed)
 

@@ -24,10 +24,10 @@ Skeleton aplikasi Bun + Hono dengan halaman JSX server-rendered, Tailwind CSS v4
 - **Make CLI (Code Generator)** untuk scaffold domain, mailable (`bun run make mail <name>`), controller, service, repository, dll.
 - **Modular Middlewares**: Isolasi namespace `api/`, `web/`, dan `common/`
 - **File-based Structured JSONL Logging** dengan rotasi harian dan penelusuran `requestId`
-- **Health & Readiness Endpoints** (`GET /api/health`, `GET /api/health/ready`)
-- **Prometheus Metrics** di `GET /metrics` via `prom-client`
+- **Health & Readiness Endpoints** (`GET /system/health`, `GET /system/health/ready`)
+- **Prometheus Metrics** di `GET /system/metrics` via `prom-client`
 - **OpenAPI 3.0** spec generation otomatis via `@hono/zod-openapi`
-- **Scalar API Reference** di `/api/docs` (dokumentasi API interaktif)
+- **Scalar API Reference** di `/system/docs` (dokumentasi API interaktif)
 - **Content-Type Validation** — mendukung JSON dan `multipart/form-data`, menolak tipe yang tidak didukung dengan HTTP 415
 - **Soft Delete Pattern** dengan kolom `deleted_at`
 - **Async Job Processing** via BullMQ queue + worker background
@@ -53,7 +53,7 @@ bun run dev:all
 Aplikasi default berjalan di:
 - **Hono Server (API & SSR):** `http://localhost:8080`
 - **Vite Dev Server (Tailwind CSS HMR):** `http://localhost:5173`
-- **Scalar API Docs:** `http://localhost:8080/api/docs`
+- **Scalar API Docs:** `http://localhost:8080/system/docs`
 
 ## Environment Configuration
 
@@ -91,16 +91,16 @@ Project ini memakai **satu file `.env` per mesin** (konvensi ala Laravel):
 ### Health & Observability
 
 ```http
-GET /api/health        # Liveness check (uptime & timestamp)
-GET /api/health/ready  # Readiness check (memeriksa konektivitas database yang aktif)
-GET /metrics           # Prometheus metrics (aktif jika METRICS_ENABLED=true)
+GET /system/health       # Liveness check (uptime & timestamp)
+GET /system/health/ready # Readiness check (memeriksa konektivitas database yang aktif)
+GET /system/metrics      # Prometheus metrics (aktif jika METRICS_ENABLED=true)
 ```
 
 ### OpenAPI Documentation
 
 ```http
-GET /api/spec          # OpenAPI 3.0 JSON spec
-GET /api/docs          # Scalar API Reference (UI interaktif)
+GET /system/spec         # OpenAPI 3.0 JSON spec
+GET /system/docs         # Scalar API Reference (UI interaktif)
 ```
 
 ### SPA — Inertia.js + Svelte 5 (Admin Dashboard)

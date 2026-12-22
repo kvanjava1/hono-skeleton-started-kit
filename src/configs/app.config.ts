@@ -46,7 +46,7 @@ const buildConfigApp = (): ConfigApp => ({
   logLevel: parseLogLevel(getEnv("LOG_LEVEL", LOG_LEVELS.INFO)),
   metricsEnabled: getEnvBool("METRICS_ENABLED", false),
   metricsToken: getEnv("METRICS_TOKEN", ""),
-  // OpenAPI spec + Scalar UI (/api/spec, /api/docs). Default false so
+  // OpenAPI spec + Scalar UI (/system/spec, /system/docs). Default false so
   // production never exposes the API surface even with a missing env var.
   apiDocsEnabled: getEnvBool("API_DOCS_ENABLED", false),
 });
@@ -90,6 +90,8 @@ export interface ConfigCors {
 }
 
 const { proxy: configCors, reset: resetConfigCors } = createLazyConfig((): ConfigCors => ({
-  origin: getEnv("CORS_ORIGIN", "*"),
+  // Empty = same-origin only (no Access-Control-Allow-Origin header at all).
+  // Cross-origin consumers must be listed explicitly, comma-separated.
+  origin: getEnv("CORS_ORIGIN", ""),
 }));
 export { configCors, resetConfigCors };

@@ -25,8 +25,13 @@ describe("Web root (example demo removed)", () => {
 
 describe("Security & Common Middlewares", () => {
   test("response includes security headers", async () => {
-    const res = await app.fetch(new Request("http://localhost/api/health"));
+    const res = await app.fetch(new Request("http://localhost/system/health"));
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    // Same-origin requests keep the full Referer so the 303 redirect-back
+    // fallback and csrfGuard's Origin/Referer layer keep working.
+    expect(res.headers.get("referrer-policy")).toBe(
+      "strict-origin-when-cross-origin",
+    );
   });
 });

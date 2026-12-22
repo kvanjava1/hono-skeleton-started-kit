@@ -1,5 +1,6 @@
 import { serializePage, type RootView } from "@hono/inertia";
 import { configApp } from "../../../src/configs/app.config.ts";
+import { THEME_PREPAINT_SCRIPT } from "../../../src/configs/security.config.ts";
 import {
   getStyle,
   getScriptEntry,
@@ -33,7 +34,8 @@ export const inertiaRootView: RootView = async (page) => {
       : "",
     // Pre-paint theme (port head template NusaAdmin): dark-first — hanya
     // "light" yang tersimpan memakai tema terang, mencegah flash saat load.
-    `<script>if (localStorage.theme !== 'light') document.documentElement.classList.add('dark');</script>`,
+    // String berasal dari security.config.ts agar hash CSP selalu cocok.
+    `<script>${THEME_PREPAINT_SCRIPT}</script>`,
   ]
     .filter(Boolean)
     .join("\n    ");
