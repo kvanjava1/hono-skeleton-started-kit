@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.0.0-beta.3] - 2026-12-22
+
 ### 🛡️ Security hardening (production-readiness follow-up)
 - **authGuard revalidates the session claim against the database** (`findActiveUser` in `src/services/admin/user.service.ts`): a deactivated or soft-deleted admin loses access immediately instead of keeping it until the session cookie expires; the stale claim is dropped and the visitor is redirected to login.
 - **System surface moved to its own `/system` prefix**: `/api/health[/ready]` → `/system/health[/ready]`, `/metrics` → `/system/metrics`, `/api/spec` → `/system/spec`, `/api/docs` → `/system/docs`. Three clean URL namespaces now mirror the three route folders (`/api` = OpenAPI domains, `/system` = operational, web pages = Inertia). `ROUTES.SYSTEM.BASE_PATH` added; the session middleware skips the API and system surfaces with one prefix check each — new system routes never add per-route ifs, and Prometheus scrapes no longer create sessions or answer with `Set-Cookie`. Scrapers must set `metrics_path: /system/metrics`; the metrics `kind` label gains a `system` value (`api` | `web` | `system`).
