@@ -3,7 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import path from 'path'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/build/' : '/',
   server: {
     port: 5173,
     strictPort: true,
@@ -22,4 +23,4 @@ export default defineConfig({
       ],
     },
   }
-})
+}))

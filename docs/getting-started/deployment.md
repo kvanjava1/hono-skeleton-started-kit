@@ -15,6 +15,12 @@ bun run build:app
 This creates a `server` binary in the project root. Deploy it together with the
 `public/` directory (which contains static assets and the compiled `public/build/` bundle).
 
+Build assets in a separate release directory: Vite clears `public/build/` before
+writing a new build. Deploy the matching manifest and assets before starting or
+restarting the application, which caches the manifest and Inertia asset version
+in memory. Keep previous hashed assets available during the transition so open
+browser sessions can still load their older JavaScript chunks.
+
 ## Run
 
 The binary auto-loads the `.env` file from its working directory — create a
