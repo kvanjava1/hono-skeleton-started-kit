@@ -52,3 +52,4 @@ storages/
 .playwright-mcp/
 plans
 /.openidea/
+/.qwen/tmp/
